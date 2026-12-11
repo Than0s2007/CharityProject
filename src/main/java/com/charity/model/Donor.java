@@ -1,5 +1,8 @@
 package com.charity.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Donor extends Person {
 
     private String nationalId;
