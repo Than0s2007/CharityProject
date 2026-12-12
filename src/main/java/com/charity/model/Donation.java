@@ -13,7 +13,6 @@ private DonationType type;
 private BigDecimal amount;
 private String description;
 private String paymentMethod;
-private String currency ;
 private LocalDate date;
 private int donorId;
 private Integer volunteerId; 
@@ -23,7 +22,7 @@ private String volunteerName;
 public Donation(){}
 
 public Donation(int id ,DonationType type,BigDecimal amount,String description, 
-    String paymentMethod ,String currency, LocalDate date, int donorId,
+    String paymentMethod, LocalDate date, int donorId,
     Integer volunteerId, String donorName,String volunteerName)
 {
     this.id=id;
@@ -31,7 +30,6 @@ public Donation(int id ,DonationType type,BigDecimal amount,String description,
     this.amount=amount;
     this.description=description;
     this.paymentMethod=paymentMethod;
-    this.currency=currency;
     this.date=date;
     this.donorId=donorId;
     this.volunteerId=volunteerId;
@@ -52,9 +50,6 @@ public String getdescription (){return description;}
 
 public  void setpaymentMethod(String paymentMethod){this.paymentMethod=paymentMethod;}
 public String getpaymentMethod(){return paymentMethod;}
-
-public void setcurrency(String currency){this.currency=currency;}
-public String getcurrency(){return currency;}
 
 public void setdate( LocalDate date){this.date=date;}
 public LocalDate getdate(){return date;}
@@ -79,7 +74,6 @@ public String toString() {
             ", amount=" + amount +
             ", description='" + description + '\'' +
             ", paymentMethod='" + paymentMethod + '\'' +
-            ", currency='" + currency + '\'' +
             ", date=" + date +
             ", donorId=" + donorId +
             ", volunteerId=" + volunteerId +

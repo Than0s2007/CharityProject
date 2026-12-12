@@ -20,7 +20,7 @@ public class DonationDAO implements IDonationDAO {
 
     private static final String SELECT =
             "SELECT d.id, d.[type], d.amount, d.description, d.paymentMethod, "
-            + "d.currency, d.[date], d.donorId, d.volunteerId, "
+            + "d.[date], d.donorId, d.volunteerId, "
             + "don.name AS donorName, vol.name AS volunteerName "
             + "FROM Donation d "
             + "JOIN Donor don ON don.id = d.donorId "
@@ -31,7 +31,7 @@ public class DonationDAO implements IDonationDAO {
     @Override
     public int insert(Donation d) {
         String sql = "INSERT INTO Donation ([type], amount, description, paymentMethod, "
-                + "currency, [date], donorId, volunteerId) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                + "[date], donorId, volunteerId) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             bind(ps, d);
             ps.executeUpdate();
@@ -50,11 +50,10 @@ public class DonationDAO implements IDonationDAO {
         checkUsedAmount(d);
 
         String sql = "UPDATE Donation SET [type] = ?, amount = ?, description = ?, "
-                + "paymentMethod = ?, currency = ?, [date] = ?, donorId = ?, "
-                + "volunteerId = ? WHERE id = ?";
+                + "paymentMethod = ?, [date] = ?, donorId = ?, volunteerId = ? WHERE id = ?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             bind(ps, d);
-            ps.setInt(9, d.getid());
+            ps.setInt(8, d.getid());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Update donation failed", e);
@@ -150,7 +149,6 @@ public class DonationDAO implements IDonationDAO {
                 d.setamount(rs.getBigDecimal("amount"));
                 d.setdescription(rs.getString("description"));
                 d.setpaymentMethod(rs.getString("paymentMethod"));
-                d.setcurrency(rs.getString("currency"));
 
                 Date date = rs.getDate("date");
                 d.setdate(date == null ? null : date.toLocalDate());
@@ -175,10 +173,9 @@ public class DonationDAO implements IDonationDAO {
         ps.setBigDecimal(2, d.getamount());
         ps.setString(3, d.getdescription());
         ps.setString(4, d.getpaymentMethod());
-        ps.setString(5, d.getcurrency());
-        ps.setDate(6, Date.valueOf(d.getdate() == null ? LocalDate.now() : d.getdate()));
-        ps.setInt(7, d.getdonorId());
-        ps.setObject(8, d.getvolunteerID());
+        ps.setDate(5, Date.valueOf(d.getdate() == null ? LocalDate.now() : d.getdate()));
+        ps.setInt(6, d.getdonorId());
+        ps.setObject(7, d.getvolunteerID());
     }
 
     /** لو التبرع مستخدم في مساعدة، مينفعش نقلل مبلغه عن المستخدم أو نغيّر نوعه. */

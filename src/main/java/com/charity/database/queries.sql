@@ -23,10 +23,8 @@ GO
 CREATE TABLE dbo.Donor (
     id         INT IDENTITY(1,1) PRIMARY KEY,
     name       NVARCHAR(100) NOT NULL,
-    nationalId NVARCHAR(14)  NOT NULL,
     country    NVARCHAR(60)  NULL,
-    city       NVARCHAR(60)  NULL,
-    CONSTRAINT UQ_Donor_NationalId UNIQUE (nationalId)
+    city       NVARCHAR(60)  NULL
 );
 
 CREATE TABLE dbo.Volunteer (
@@ -53,7 +51,6 @@ CREATE TABLE dbo.Donation (
     amount        DECIMAL(12,2)  NULL,
     description   NVARCHAR(500) NULL,
     paymentMethod NVARCHAR(50)  NULL,
-    currency      NVARCHAR(30)  NULL,
     [date]        DATE          NOT NULL
         CONSTRAINT DF_Donation_Date DEFAULT (CONVERT(date, GETDATE())),
     donorId       INT           NOT NULL,
@@ -65,7 +62,6 @@ CREATE TABLE dbo.Donation (
     CONSTRAINT CK_Donation_TypeAmount CHECK (
         ([type] = N'FINANCIAL'
             AND amount IS NOT NULL AND amount > 0
-            AND currency IS NOT NULL
             AND paymentMethod IS NOT NULL)
         OR
         ([type] = N'IN_KIND' AND amount IS NULL)

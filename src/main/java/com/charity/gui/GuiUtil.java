@@ -217,7 +217,6 @@ public final class GuiUtil {
     private static String translateError(String message) {
         Map<String, String> translations = Map.ofEntries(
                 Map.entry("Name", "الاسم"),
-                Map.entry("National ID", "الرقم القومي"),
                 Map.entry("Country", "الدولة"),
                 Map.entry("City", "المدينة"),
                 Map.entry("Donor ID", "رقم المتبرع"),
@@ -225,7 +224,6 @@ public final class GuiUtil {
                 Map.entry("Beneficiary ID", "رقم المستفيد"),
                 Map.entry("Donation ID", "رقم التبرع"),
                 Map.entry("Amount", "المبلغ"),
-                Map.entry("Currency", "العملة"),
                 Map.entry("Payment method", "طريقة الدفع"),
                 Map.entry("Description", "الوصف"),
                 Map.entry("Used amount", "المبلغ المستخدم"),
