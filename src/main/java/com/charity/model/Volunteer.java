@@ -1,15 +1,19 @@
 package com.charity.model;
 
 public class Volunteer extends Person {
+public enum Gender{
+    MALE,
+    FEMALE
 
-    private String gender;
+};
+    private Gender gender;
     private String phone;
     private String role;
 
     public Volunteer() {
     }
 
-    public Volunteer(int id, String name, String gender,
+    public Volunteer(int id, String name,Gender gender,
                      String phone, String role) {
 
         super(id, name);
@@ -18,11 +22,11 @@ public class Volunteer extends Person {
         this.role = role;
     }
 
-    public String getGender() {
+    public Gender getGender() {
         return gender;
     }
 
-    public void setGender(String gender) {
+    public void setGender(Gender gender) {
         this.gender = gender;
     }
 
@@ -43,7 +47,12 @@ public class Volunteer extends Person {
     }
 
     @Override
-    public String toString() {
-        return getName();
-    }
+public String toString() {
+    return "Volunteer{" +
+            "id=" + getId() +
+            ", name='" + getName() + '\'' +
+            ", gender=" + gender +
+            ", role='" + role + '\'' +
+            '}';
+}
 }
