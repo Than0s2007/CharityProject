@@ -22,7 +22,7 @@ import java.util.List;
 public class AidDAO implements IAidDAO {
 
     private static final String SELECT =
-            "SELECT id, `type`, amount, description, `date` FROM Aid";
+            "SELECT id, [type], amount, description, [date] FROM Aid";
 
     private final Connection con = DBConnection.getConnection();
 
@@ -30,7 +30,7 @@ public class AidDAO implements IAidDAO {
     public int insert(Aid aid) {
         aid.validateDonationLinksTotal();
 
-        String sql = "INSERT INTO Aid (`type`, amount, description, `date`) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO Aid ([type], amount, description, [date]) VALUES (?, ?, ?, ?)";
         try {
             con.setAutoCommit(false);
             int id;
@@ -62,7 +62,7 @@ public class AidDAO implements IAidDAO {
     public void update(Aid aid) {
         aid.validateDonationLinksTotal();
 
-        String sql = "UPDATE Aid SET `type` = ?, amount = ?, description = ?, `date` = ? WHERE id = ?";
+        String sql = "UPDATE Aid SET [type] = ?, amount = ?, description = ?, [date] = ? WHERE id = ?";
         try {
             con.setAutoCommit(false);
             try (PreparedStatement ps = con.prepareStatement(sql)) {
@@ -103,12 +103,12 @@ public class AidDAO implements IAidDAO {
 
     @Override
     public List<Aid> findAll() {
-        return query(SELECT + " ORDER BY `date` DESC, id DESC");
+        return query(SELECT + " ORDER BY [date] DESC, id DESC");
     }
 
     @Override
     public List<Aid> findByBeneficiaryId(int beneficiaryId) {
-        return query("SELECT a.id, a.`type`, a.amount, a.description, a.`date` "
+        return query("SELECT a.id, a.[type], a.amount, a.description, a.[date] "
                 + "FROM Aid a JOIN Aid_Beneficiary ab ON ab.aidId = a.id "
                 + "WHERE ab.beneficiaryId = ? ORDER BY a.id DESC", beneficiaryId);
     }
@@ -157,7 +157,7 @@ public class AidDAO implements IAidDAO {
 
         String sql = "SELECT d.amount - COALESCE(("
                 + "SELECT SUM(usedAmount) FROM Aid_Donation WHERE donationId = d.id), 0) "
-                + "FROM Donation d WHERE d.id = ? FOR UPDATE";
+                + "FROM Donation d WITH (UPDLOCK, ROWLOCK) WHERE d.id = ?";
 
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, donationId);

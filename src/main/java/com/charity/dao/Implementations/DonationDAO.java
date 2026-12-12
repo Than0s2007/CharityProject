@@ -19,8 +19,8 @@ import java.util.List;
 public class DonationDAO implements IDonationDAO {
 
     private static final String SELECT =
-            "SELECT d.id, d.`type`, d.amount, d.description, d.paymentMethod, "
-            + "d.currency, d.`date`, d.donorId, d.volunteerId, "
+            "SELECT d.id, d.[type], d.amount, d.description, d.paymentMethod, "
+            + "d.currency, d.[date], d.donorId, d.volunteerId, "
             + "don.name AS donorName, vol.name AS volunteerName "
             + "FROM Donation d "
             + "JOIN Donor don ON don.id = d.donorId "
@@ -30,8 +30,8 @@ public class DonationDAO implements IDonationDAO {
 
     @Override
     public int insert(Donation d) {
-        String sql = "INSERT INTO Donation (`type`, amount, description, paymentMethod, "
-                + "currency, `date`, donorId, volunteerId) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Donation ([type], amount, description, paymentMethod, "
+                + "currency, [date], donorId, volunteerId) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             bind(ps, d);
             ps.executeUpdate();
@@ -49,8 +49,8 @@ public class DonationDAO implements IDonationDAO {
     public void update(Donation d) {
         checkUsedAmount(d);
 
-        String sql = "UPDATE Donation SET `type` = ?, amount = ?, description = ?, "
-                + "paymentMethod = ?, currency = ?, `date` = ?, donorId = ?, "
+        String sql = "UPDATE Donation SET [type] = ?, amount = ?, description = ?, "
+                + "paymentMethod = ?, currency = ?, [date] = ?, donorId = ?, "
                 + "volunteerId = ? WHERE id = ?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             bind(ps, d);
@@ -82,7 +82,7 @@ public class DonationDAO implements IDonationDAO {
 
     @Override
     public List<Donation> findAll() {
-        return query(SELECT + " ORDER BY d.`date` DESC, d.id DESC");
+        return query(SELECT + " ORDER BY d.[date] DESC, d.id DESC");
     }
 
     @Override
@@ -102,14 +102,14 @@ public class DonationDAO implements IDonationDAO {
                 + "   SELECT donationId, SUM(usedAmount) AS used "
                 + "   FROM Aid_Donation GROUP BY donationId"
                 + ") u ON u.donationId = d.id "
-                + "WHERE d.`type` = 'FINANCIAL' "
+                + "WHERE d.[type] = 'FINANCIAL' "
                 + "AND d.amount > COALESCE(u.used, 0) "
                 + "ORDER BY d.id");
     }
 
     @Override
     public BigDecimal getRemainingAmount(int donationId) {
-        String sql = "SELECT d.`type`, "
+        String sql = "SELECT d.[type], "
                 + "d.amount - COALESCE(("
                 + "  SELECT SUM(a.usedAmount) FROM Aid_Donation a WHERE a.donationId = d.id"
                 + "), 0) AS remaining "
@@ -129,7 +129,7 @@ public class DonationDAO implements IDonationDAO {
 
     @Override
     public BigDecimal sumFinancial() {
-        return decimal("SELECT COALESCE(SUM(amount), 0) FROM Donation WHERE `type` = 'FINANCIAL'");
+        return decimal("SELECT COALESCE(SUM(amount), 0) FROM Donation WHERE [type] = 'FINANCIAL'");
     }
 
     @Override

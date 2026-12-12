@@ -15,13 +15,13 @@ import java.util.List;
 public class VolunteerDAO implements IVolunteerDAO {
 
     private static final String SELECT =
-            "SELECT id, name, gender, phone, `role` FROM Volunteer";
+            "SELECT id, name, gender, phone, [role] FROM Volunteer";
 
     private final Connection con = DBConnection.getConnection();
 
     @Override
     public int insert(Volunteer v) {
-        String sql = "INSERT INTO Volunteer (name, gender, phone, `role`) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO Volunteer (name, gender, phone, [role]) VALUES (?, ?, ?, ?)";
         try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             fill(ps, v);
             ps.executeUpdate();
@@ -37,7 +37,7 @@ public class VolunteerDAO implements IVolunteerDAO {
 
     @Override
     public void update(Volunteer v) {
-        String sql = "UPDATE Volunteer SET name = ?, gender = ?, phone = ?, `role` = ? WHERE id = ?";
+        String sql = "UPDATE Volunteer SET name = ?, gender = ?, phone = ?, [role] = ? WHERE id = ?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             fill(ps, v);
             ps.setInt(5, v.getId());

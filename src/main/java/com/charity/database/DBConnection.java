@@ -6,32 +6,34 @@ import java.sql.SQLException;
 
 public class DBConnection {
 
-    private static final String HOST = "127.0.0.1";
-    private static final int PORT = 3306;
-    private static final String DB_NAME = "CharityDB";
-    private static final String USERNAME = "admin";
-    private static final String PASSWORD = "admin";
+    private static final String HOST = setting("charity.db.host", "CHARITY_DB_HOST", "localhost");
+    private static final int PORT = Integer.parseInt(setting("charity.db.port", "CHARITY_DB_PORT", "1433"));
+    private static final String DB_NAME = setting("charity.db.name", "CHARITY_DB_NAME", "CharityDB");
+    private static final String USERNAME = setting("charity.db.username", "CHARITY_DB_USERNAME", "sa");
+    private static final String PASSWORD = setting("charity.db.password", "CHARITY_DB_PASSWORD", "");
 
     private static Connection connection;
 
     public static Connection getConnection() {
-
         try {
-            String url = String.format(
-                    "jdbc:mariadb://%s:%d/%s?sslMode=trust",
-                    HOST, PORT, DB_NAME
-            );
-
-            connection = DriverManager.getConnection(
-                    url,
-                    USERNAME,
-                    PASSWORD
-            );
-
-        } catch (SQLException se) {
-            se.printStackTrace();
+            if (connection == null || connection.isClosed()) {
+                String url = String.format(
+                        "jdbc:sqlserver://%s:%d;databaseName=%s;encrypt=true;trustServerCertificate=true",
+                        HOST, PORT, DB_NAME
+                );
+                connection = DriverManager.getConnection(url, USERNAME, PASSWORD);
+            }
+            return connection;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Unable to connect to SQL Server database " + DB_NAME, e);
         }
+    }
 
-        return connection;
+    private static String setting(String property, String environmentVariable, String defaultValue) {
+        String value = System.getProperty(property);
+        if (value == null || value.isBlank()) {
+            value = System.getenv(environmentVariable);
+        }
+        return value == null || value.isBlank() ? defaultValue : value;
     }
 }
