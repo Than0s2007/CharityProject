@@ -1,4 +1,4 @@
-package com.charity.dao;
+package com.charity.dao.Implementations;
 
 import com.charity.dao.Interfaces.IVolunteerDAO;
 import com.charity.database.DBConnection;

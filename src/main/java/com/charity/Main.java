@@ -1,10 +1,10 @@
 package com.charity;
 
-import com.charity.dao.AidDAO;
-import com.charity.dao.BeneficiaryDAO;
-import com.charity.dao.DonationDAO;
-import com.charity.dao.DonorDAO;
-import com.charity.dao.VolunteerDAO;
+import com.charity.dao.Implementations.AidDAO;
+import com.charity.dao.Implementations.BeneficiaryDAO;
+import com.charity.dao.Implementations.DonationDAO;
+import com.charity.dao.Implementations.DonorDAO;
+import com.charity.dao.Implementations.VolunteerDAO;
 import com.charity.database.DBConnection;
 import com.charity.model.Aid;
 import com.charity.model.Beneficiary;
