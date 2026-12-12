@@ -1,7 +1,6 @@
 /* =====================================================
-   Charity Management System - MariaDB schema
-   المطلوب: MariaDB 10.2.1 أو أحدث (عشان CHECK constraints و DEFAULT expressions)
-   شغّله كامل من mysql client أو HeidiSQL أو DBeaver
+   Charity Management System - MariaDB schema (v2)
+   متوافق مع الـ Models الجديدة (AidType / DonationType = Enum)
    ===================================================== */
 
 CREATE DATABASE IF NOT EXISTS CharityDB
@@ -12,7 +11,7 @@ USE CharityDB;
 
 SET NAMES utf8mb4;
 
-/* ---------- Drop (عشان تقدر تشغل الـ script أكتر من مرة) ---------- */
+/* ---------- Drop (لو الـ script اتشغل أكتر من مرة) ---------- */
 SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS Aid_Beneficiary;
@@ -58,12 +57,13 @@ CREATE TABLE Beneficiary (
 ) ENGINE=InnoDB;
 
 /* ---------- 4. Donation ----------
-   مالي  : `type` = 'Financial' + amount > 0 + currency + paymentMethod
-   عيني : `type` = اسم الصنف ومواصفاته (مثلا: بطانية صوف مقاس كبير) + amount = NULL
+   `type` = 'FINANCIAL' أو 'IN_KIND'
+   مالي  : amount > 0 + currency + paymentMethod مطلوبين
+   عيني : amount = NULL، واسم الصنف ومواصفاته في description
 */
 CREATE TABLE Donation (
     id             INT AUTO_INCREMENT PRIMARY KEY,
-    `type`         VARCHAR(200)  NOT NULL,
+    `type`         VARCHAR(20)   NOT NULL,      -- 'FINANCIAL' أو 'IN_KIND'
     amount         DECIMAL(12,2) NULL,
     description    VARCHAR(500)  NULL,
     paymentMethod  VARCHAR(50)   NULL,
@@ -76,27 +76,34 @@ CREATE TABLE Donation (
         FOREIGN KEY (donorId) REFERENCES Donor(id),
     CONSTRAINT FK_Donation_Volunteer
         FOREIGN KEY (volunteerId) REFERENCES Volunteer(id),
+
     CONSTRAINT CK_Donation_TypeAmount CHECK (
-        (amount IS NULL AND `type` <> 'Financial')
+        (`type` = 'FINANCIAL'
+            AND amount IS NOT NULL AND amount > 0
+            AND currency IS NOT NULL
+            AND paymentMethod IS NOT NULL)
         OR
-        (amount > 0 AND `type` = 'Financial'
-                    AND currency IS NOT NULL
-                    AND paymentMethod IS NOT NULL)
+        (`type` = 'IN_KIND' AND amount IS NULL)
     )
 ) ENGINE=InnoDB;
 
-/* ---------- 5. Aid ---------- */
+/* ---------- 5. Aid ----------
+   `type` = 'FINANCIAL' أو 'IN_KIND'
+   مالي  : amount > 0 (مش محتاج currency/paymentMethod)
+   عيني : amount = NULL، والوصف في description
+*/
 CREATE TABLE Aid (
     id           INT AUTO_INCREMENT PRIMARY KEY,
-    `type`       VARCHAR(200)  NOT NULL,
+    `type`       VARCHAR(20)   NOT NULL,        -- 'FINANCIAL' أو 'IN_KIND'
     amount       DECIMAL(12,2) NULL,
     description  VARCHAR(500)  NULL,
     `date`       DATE          NOT NULL DEFAULT (CURDATE()),
 
     CONSTRAINT CK_Aid_TypeAmount CHECK (
-        (amount IS NULL AND `type` <> 'Financial')
+        (`type` = 'FINANCIAL'
+            AND amount IS NOT NULL AND amount > 0)
         OR
-        (amount > 0 AND `type` = 'Financial')
+        (`type` = 'IN_KIND' AND amount IS NULL)
     )
 ) ENGINE=InnoDB;
 
@@ -119,7 +126,7 @@ CREATE TABLE Beneficiary_Phone (
 ) ENGINE=InnoDB;
 
 /* ---------- 8. Aid_Donation (M:N) ----------
-   usedAmount: المبلغ اللي اتاخد من التبرع ده للمساعدة دي
+   usedAmount: المبلغ المأخوذ من التبرع ده للمساعدة دي
    (NULL لو التبرع عيني)
 */
 CREATE TABLE Aid_Donation (
@@ -145,38 +152,6 @@ CREATE TABLE Aid_Beneficiary (
         FOREIGN KEY (beneficiaryId) REFERENCES Beneficiary(id)
 ) ENGINE=InnoDB;
 
-/* ---------- Indexes ----------
-   InnoDB بيعمل index تلقائي لكل Foreign Key
-   (donorId, volunteerId, donationId, beneficiaryId)
-   فمحتاجين index يدوي على التاريخ بس.
-*/
+/* ---------- Indexes ---------- */
 CREATE INDEX IX_Donation_Date ON Donation(`date`);
 
-/* =====================================================
-   Sample data (اختياري - للتجربة بس)
-   ===================================================== */
-INSERT INTO Donor (name, nationalId, country, city) VALUES
-    ('أحمد محمود', '29001011234567', 'مصر', 'المنيا'),
-    ('سارة علي',   '29505051234568', 'مصر', 'القاهرة');
-
-INSERT INTO Donor_Phone (donorId, phone) VALUES (1, '01012345678'), (1, '01112345678'), (2, '01212345678');
-
-INSERT INTO Volunteer (name, gender, phone, `role`) VALUES
-    ('محمد حسن', 'Male',   '01098765432', 'جامع تبرعات'),
-    ('منى خالد', 'Female', '01198765432', 'منسقة');
-
-INSERT INTO Beneficiary (name, casteType, city, street, report) VALUES
-    ('أم يوسف', 'أرملة', 'المنيا', 'شارع النيل', 'أرملة تعول 3 أطفال، محتاجة مساعدة شهرية وبطاطين للشتاء.');
-
-INSERT INTO Beneficiary_Phone (beneficiaryId, phone) VALUES (1, '01055555555');
-
-INSERT INTO Donation (`type`, amount, description, paymentMethod, currency, donorId, volunteerId) VALUES
-    ('Financial', 5000, NULL, 'Cash', 'EGP', 1, 1),
-    ('بطانية صوف مقاس كبير', NULL, 'عدد 10', NULL, NULL, 2, 2);
-
-INSERT INTO Aid (`type`, amount, description) VALUES
-    ('Financial', 2000, 'مساعدة شهرية'),
-    ('بطانية صوف مقاس كبير', NULL, 'عدد 3');
-
-INSERT INTO Aid_Donation (aidId, donationId, usedAmount) VALUES (1, 1, 2000), (2, 2, NULL);
-INSERT INTO Aid_Beneficiary (aidId, beneficiaryId) VALUES (1, 1), (2, 1);
