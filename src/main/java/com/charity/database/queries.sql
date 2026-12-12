@@ -67,7 +67,7 @@ CREATE TABLE Donation (
     amount         DECIMAL(12,2) NULL,
     description    VARCHAR(500)  NULL,
     paymentMethod  VARCHAR(50)   NULL,
-    currency       VARCHAR(10)   NULL,
+    currency       VARCHAR(30)   NULL,
     `date`         DATE          NOT NULL DEFAULT (CURDATE()),
     donorId        INT           NOT NULL,
     volunteerId    INT           NULL,
@@ -154,4 +154,3 @@ CREATE TABLE Aid_Beneficiary (
 
 /* ---------- Indexes ---------- */
 CREATE INDEX IX_Donation_Date ON Donation(`date`);
-
