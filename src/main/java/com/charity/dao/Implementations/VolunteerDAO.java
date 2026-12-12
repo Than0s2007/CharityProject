@@ -87,7 +87,8 @@ public class VolunteerDAO implements IVolunteerDAO {
                     Volunteer v = new Volunteer();
                     v.setId(rs.getInt("id"));
                     v.setName(rs.getString("name"));
-                    v.setGender(rs.getString("gender"));
+                    String gender = rs.getString("gender");
+                    v.setGender(gender == null ? null : Volunteer.Gender.valueOf(gender.trim().toUpperCase()));
                     v.setPhone(rs.getString("phone"));
                     v.setRole(rs.getString("role"));
                     list.add(v);
@@ -101,7 +102,7 @@ public class VolunteerDAO implements IVolunteerDAO {
 
     private void fill(PreparedStatement ps, Volunteer v) throws SQLException {
         ps.setString(1, v.getName());
-        ps.setString(2, v.getGender());
+        ps.setString(2, v.getGender() == null ? null : v.getGender().name());
         ps.setString(3, v.getPhone());
         ps.setString(4, v.getRole());
     }

@@ -84,7 +84,15 @@ public class Beneficiary extends Person {
     // toString Method
     @Override
     public String toString() {
-        return getName();
+        return "Beneficiary{" +
+            "id=" + getId() +
+            ", name='" + getName() + '\'' +
+            ", casteType='" + casteType + '\'' +
+            ", city='" + city + '\'' +
+            ", street='" + street + '\'' +
+            ", report='" + report + '\'' +
+            ", phones=" + phones +
+            '}';
     }
 
 }

@@ -88,4 +88,54 @@ public String toString() {
             '}';
     }
 
+//Validations
+
+private void validateType() {
+    if (type == null) {
+        throw new IllegalArgumentException(
+            "Donation type cannot be null"
+        );
+    }
+}
+private void validateAmount() {
+
+    if (amount == null) {
+        if (type == DonationType.FINANCIAL) {
+            throw new IllegalArgumentException(
+                "Financial donation amount is required"
+            );
+        }
+        return;
+    }
+
+    if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+        throw new IllegalArgumentException(
+            "Donation amount must be greater than zero"
+        );
+    }
+}
+public void validate() {
+
+    validateType();
+    validateAmount();
+
+    if (date == null) {
+        throw new IllegalArgumentException(
+            "Donation date is required"
+        );
+    }
+
+    if (donorId <= 0) {
+        throw new IllegalArgumentException(
+            "Invalid donor ID"
+        );
+    }
+
+    if (volunteerId != null && volunteerId <= 0) {
+        throw new IllegalArgumentException(
+            "Invalid volunteer ID"
+        );
+    }
+}
+
 }

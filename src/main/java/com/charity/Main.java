@@ -238,7 +238,9 @@ public class Main {
 
         Volunteer volunteer = new Volunteer();
         volunteer.setName(name);
-        volunteer.setGender(gender.isBlank() ? null : gender);
+        volunteer.setGender(gender.isBlank()
+                ? null
+                : Volunteer.Gender.valueOf(gender.trim().toUpperCase()));
         volunteer.setPhone(phone.isBlank() ? null : phone);
         volunteer.setRole(role.isBlank() ? null : role);
 
