@@ -34,7 +34,6 @@ public class DonationForm extends JPanel {
     private final JComboBox<DonorChoice> donorBox = new JComboBox<>();
     private final JComboBox<VolunteerChoice> volunteerBox = new JComboBox<>();
     private final JTextField amountField = new JTextField();
-    private final JTextField currencyField = new JTextField();
     private final JTextField paymentField = new JTextField();
     private final JTextField descriptionField = new JTextField();
     private final JTextField searchField = new JTextField(15);
@@ -42,7 +41,7 @@ public class DonationForm extends JPanel {
     private final JLabel remainingAmountLabel = new JLabel();
 
     private final DefaultTableModel tableModel = new DefaultTableModel(
-            new String[]{"الرقم", "النوع", "المتبرع", "المتطوع", "المبلغ", "العملة",
+            new String[]{"الرقم", "النوع", "المتبرع", "المتطوع", "المبلغ",
                     "طريقة الدفع", "التاريخ", "الوصف"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
@@ -58,7 +57,7 @@ public class DonationForm extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JPanel formPanel = new JPanel(new GridLayout(7, 2, 8, 8));
+        JPanel formPanel = new JPanel(new GridLayout(6, 2, 8, 8));
         formPanel.setBorder(BorderFactory.createTitledBorder(
                 BorderFactory.createEtchedBorder(), "بيانات التبرع"));
         formPanel.add(new JLabel("النوع *"));
@@ -69,8 +68,6 @@ public class DonationForm extends JPanel {
         formPanel.add(volunteerBox);
         formPanel.add(new JLabel("المبلغ (للتبرع المالي فقط) *"));
         formPanel.add(amountField);
-        formPanel.add(new JLabel("العملة (للتبرع المالي فقط) *"));
-        formPanel.add(currencyField);
         formPanel.add(new JLabel("طريقة الدفع (للتبرع المالي فقط) *"));
         formPanel.add(paymentField);
         formPanel.add(new JLabel("الوصف (مطلوب للتبرع العيني)"));
@@ -174,12 +171,10 @@ public class DonationForm extends JPanel {
 
             if (type == Donation.DonationType.FINANCIAL) {
                 d.setamount(GuiUtil.parseDecimal(amountField.getText(), "المبلغ"));
-                d.setcurrency(requiredCurrency());
                 d.setpaymentMethod(GuiUtil.required(paymentField.getText(), "طريقة الدفع"));
             } else {
                 GuiUtil.required(descriptionField.getText(), "الوصف");
                 d.setamount(null);
-                d.setcurrency(null);
                 d.setpaymentMethod(null);
             }
 
@@ -230,12 +225,10 @@ public class DonationForm extends JPanel {
 
             if (type == Donation.DonationType.FINANCIAL) {
                 d.setamount(GuiUtil.parseDecimal(amountField.getText(), "المبلغ"));
-                d.setcurrency(requiredCurrency());
                 d.setpaymentMethod(GuiUtil.required(paymentField.getText(), "طريقة الدفع"));
             } else {
                 GuiUtil.required(descriptionField.getText(), "الوصف");
                 d.setamount(null);
-                d.setcurrency(null);
                 d.setpaymentMethod(null);
             }
 
@@ -266,7 +259,6 @@ public class DonationForm extends JPanel {
             selectDonor(d.getdonorId());
             selectVolunteer(d.getvolunteerID());
             amountField.setText(d.getamount() == null ? "" : d.getamount().toPlainString());
-            currencyField.setText(d.getcurrency() == null ? "" : d.getcurrency());
             paymentField.setText(d.getpaymentMethod() == null ? "" : d.getpaymentMethod());
             descriptionField.setText(d.getdescription() == null ? "" : d.getdescription());
             java.math.BigDecimal remainingAmount = dao.getRemainingAmount(id);
@@ -337,7 +329,7 @@ public class DonationForm extends JPanel {
 
     private void updateSummary() {
         summaryLabel.setText("عدد التبرعات: " + dao.count()
-                + " | إجمالي التبرعات المالية الاسمي: " + dao.sumFinancial());
+                + " | إجمالي التبرعات المالية: " + dao.sumFinancial());
     }
 
     private void loadTable(List<Donation> list) {
@@ -349,7 +341,6 @@ public class DonationForm extends JPanel {
                     d.getdonorName(),
                     d.getvolunteerName(),
                     d.getamount(),
-                    d.getcurrency(),
                     d.getpaymentMethod(),
                     d.getdate(),
                     d.getdescription()
@@ -362,7 +353,6 @@ public class DonationForm extends JPanel {
         donorBox.setSelectedIndex(donorBox.getItemCount() > 0 ? 0 : -1);
         volunteerBox.setSelectedIndex(volunteerBox.getItemCount() > 0 ? 0 : -1);
         amountField.setText("");
-        currencyField.setText("");
         paymentField.setText("");
         descriptionField.setText("");
         remainingAmountLabel.setText("");
@@ -371,14 +361,6 @@ public class DonationForm extends JPanel {
     private Donation.DonationType selectedDonationType() {
         return typeBox.getSelectedIndex() == 0
                 ? Donation.DonationType.FINANCIAL : Donation.DonationType.IN_KIND;
-    }
-
-    private String requiredCurrency() {
-        String currency = GuiUtil.required(currencyField.getText(), "العملة");
-        if (currency.length() > 30) {
-            throw new IllegalArgumentException("اسم العملة يجب ألا يتجاوز 30 حرفًا");
-        }
-        return currency;
     }
 
     private void refreshPeopleChoices() {

@@ -30,10 +30,8 @@ SET FOREIGN_KEY_CHECKS = 1;
 CREATE TABLE Donor (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     name        VARCHAR(100) NOT NULL,
-    nationalId  VARCHAR(14)  NOT NULL,
     country     VARCHAR(60)  NULL,
-    city        VARCHAR(60)  NULL,
-    CONSTRAINT UQ_Donor_NationalId UNIQUE (nationalId)
+    city        VARCHAR(60)  NULL
 ) ENGINE=InnoDB;
 
 /* ---------- 2. Volunteer ---------- */
@@ -58,7 +56,7 @@ CREATE TABLE Beneficiary (
 
 /* ---------- 4. Donation ----------
    `type` = 'FINANCIAL' أو 'IN_KIND'
-   مالي  : amount > 0 + currency + paymentMethod مطلوبين
+   مالي  : amount > 0 + paymentMethod مطلوبين
    عيني : amount = NULL، واسم الصنف ومواصفاته في description
 */
 CREATE TABLE Donation (
@@ -67,7 +65,6 @@ CREATE TABLE Donation (
     amount         DECIMAL(12,2) NULL,
     description    VARCHAR(500)  NULL,
     paymentMethod  VARCHAR(50)   NULL,
-    currency       VARCHAR(30)   NULL,
     `date`         DATE          NOT NULL DEFAULT (CURDATE()),
     donorId        INT           NOT NULL,
     volunteerId    INT           NULL,
@@ -80,7 +77,6 @@ CREATE TABLE Donation (
     CONSTRAINT CK_Donation_TypeAmount CHECK (
         (`type` = 'FINANCIAL'
             AND amount IS NOT NULL AND amount > 0
-            AND currency IS NOT NULL
             AND paymentMethod IS NOT NULL)
         OR
         (`type` = 'IN_KIND' AND amount IS NULL)
@@ -89,7 +85,7 @@ CREATE TABLE Donation (
 
 /* ---------- 5. Aid ----------
    `type` = 'FINANCIAL' أو 'IN_KIND'
-   مالي  : amount > 0 (مش محتاج currency/paymentMethod)
+   مالي  : amount > 0
    عيني : amount = NULL، والوصف في description
 */
 CREATE TABLE Aid (

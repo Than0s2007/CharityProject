@@ -15,13 +15,13 @@ import java.util.List;
 
 public class DonorDAO implements IDonorDAO {
 
-    private static final String SELECT = "SELECT id, name, nationalId, country, city FROM Donor";
+    private static final String SELECT = "SELECT id, name, country, city FROM Donor";
 
     private final Connection con = DBConnection.getConnection();
 
     @Override
     public int insert(Donor d) {
-        String sql = "INSERT INTO Donor (name, nationalId, country, city) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO Donor (name, country, city) VALUES (?, ?, ?)";
         try {
             con.setAutoCommit(false);
             int id;
@@ -50,12 +50,12 @@ public class DonorDAO implements IDonorDAO {
 
     @Override
     public void update(Donor d) {
-        String sql = "UPDATE Donor SET name = ?, nationalId = ?, country = ?, city = ? WHERE id = ?";
+        String sql = "UPDATE Donor SET name = ?, country = ?, city = ? WHERE id = ?";
         try {
             con.setAutoCommit(false);
             try (PreparedStatement ps = con.prepareStatement(sql)) {
                 fill(ps, d);
-                ps.setInt(5, d.getId());
+                ps.setInt(4, d.getId());
                 ps.executeUpdate();
             }
             execute("DELETE FROM Donor_Phone WHERE donorId = ?", d.getId());
@@ -122,9 +122,6 @@ public class DonorDAO implements IDonorDAO {
                     d.setId(rs.getInt("id"));
                     d.setName(rs.getString("name"));
 
-                    String nationalId = rs.getString("nationalId");
-                    if (!blank(nationalId)) d.setNationalId(nationalId);
-
                     String country = rs.getString("country");
                     if (!blank(country)) d.setCountry(country);
 
@@ -170,9 +167,8 @@ public class DonorDAO implements IDonorDAO {
 
     private void fill(PreparedStatement ps, Donor d) throws SQLException {
         ps.setString(1, d.getName());
-        ps.setString(2, d.getNationalId());
-        ps.setString(3, d.getCountry());
-        ps.setString(4, d.getCity());
+        ps.setString(2, d.getCountry());
+        ps.setString(3, d.getCity());
     }
 
     private void execute(String sql, int id) throws SQLException {

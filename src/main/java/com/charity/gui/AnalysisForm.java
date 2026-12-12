@@ -70,7 +70,7 @@ public class AnalysisForm extends JPanel {
         cards.add(createCard("المستفيدون", beneficiariesValue));
         cards.add(createCard("إجمالي التبرعات", donationsValue));
         cards.add(createCard("إجمالي المساعدات", aidsValue));
-        cards.add(createCard("التبرعات المالية الاسمية*", donationAmountValue));
+        cards.add(createCard("التبرعات المالية", donationAmountValue));
         cards.add(createCard("المساعدات المالية", aidAmountValue));
 
         JTable table = new JTable(tableModel);
@@ -96,7 +96,7 @@ public class AnalysisForm extends JPanel {
         lower.add(detailPanel);
         lower.add(insightPanel);
         content.add(lower, BorderLayout.CENTER);
-        content.add(new JLabel("* الإجمالي الاسمي يجمع القيم كما سُجلت؛ لا يتم تحويل العملات المختلفة."), BorderLayout.SOUTH);
+        content.add(new JLabel("إجمالي المبالغ يجمع قيم التبرعات المالية المسجلة."), BorderLayout.SOUTH);
         add(content, BorderLayout.CENTER);
 
         JButton refreshButton = new JButton("تحديث التحليل");
@@ -207,28 +207,26 @@ public class AnalysisForm extends JPanel {
         } else if (donationCount > 0) {
             text.append("لا يمكن حساب متوسط التبرعات لكل متبرع لعدم وجود متبرعين مسجلين.\n");
         }
-        text.append("إجمالي التبرعات المالية الاسمي: ")
+        text.append("إجمالي التبرعات المالية: ")
                 .append(formatAmount(donationAmount))
-                .append("؛ تُجمع القيم دون تحويل العملات.\n");
+                .append(".\n");
 
-        List<String> remainingByCurrency = new ArrayList<>();
+        List<String> remainingDonations = new ArrayList<>();
         for (Donation donation : donations) {
             if (donation.gettype() != Donation.DonationType.FINANCIAL) {
                 continue;
             }
-            String currency = donation.getcurrency() == null || donation.getcurrency().isBlank()
-                    ? "عملة غير محددة" : donation.getcurrency();
             BigDecimal remaining = donationDAO.getRemainingAmount(donation.getid());
             if (remaining != null) {
-                remainingByCurrency.add(currency + ": " + formatAmount(remaining));
+                remainingDonations.add(donation.getid() + ": " + formatAmount(remaining));
             }
         }
-        if (remainingByCurrency.isEmpty()) {
+        if (remainingDonations.isEmpty()) {
             text.append("لا توجد تبرعات مالية متاحة حاليًا.");
         } else {
             text.append("المبالغ المتبقية للتبرعات المالية: ")
-                    .append(String.join("، ", remainingByCurrency))
-                    .append(" (كل تبرع معروض على حدة).");
+                    .append(String.join("، ", remainingDonations))
+                    .append(".");
         }
         return text.toString();
     }

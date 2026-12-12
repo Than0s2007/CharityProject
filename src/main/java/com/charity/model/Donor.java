@@ -7,17 +7,14 @@ import java.util.List;
 
 public class Donor extends Person {
 
-    private String nationalId;
     private String country;
     private String city;
     private final List<String> phones = new ArrayList<>();
 
-    public Donor(int id, String name, String nationalId,
-                 String country, String city, List<String> phones) {
+    public Donor(int id, String name, String country, String city, List<String> phones) {
 
         super(id, name);
 
-        setNationalId(nationalId);
         setCountry(country);
         setCity(city);
 
@@ -31,10 +28,6 @@ public class Donor extends Person {
         
     }
 
-    public String getNationalId() {
-        return nationalId;
-    }
-
     public String getCountry() {
         return country;
     }
@@ -45,10 +38,6 @@ public class Donor extends Person {
 
     public List<String> getPhones() {
         return Collections.unmodifiableList(phones);
-    }
-
-    public void setNationalId(String nationalId) {
-        this.nationalId = requireNonBlank(nationalId, "nationalId");
     }
 
     public void setCountry(String country) {

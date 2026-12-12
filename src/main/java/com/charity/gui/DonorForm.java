@@ -24,7 +24,6 @@ public class DonorForm extends JPanel {
 
     // خانات الإدخال
     private final JTextField nameField = new JTextField();
-    private final JTextField nationalIdField = new JTextField();
     private final JTextField countryField = new JTextField();
     private final JTextField cityField = new JTextField();
     private final JTextField phonesField = new JTextField();
@@ -33,7 +32,7 @@ public class DonorForm extends JPanel {
 
     // الجدول
     private final DefaultTableModel tableModel = new DefaultTableModel(
-            new String[]{"الرقم", "الاسم", "الرقم القومي", "الدولة", "المدينة", "أرقام الهاتف"}, 0) {
+            new String[]{"الرقم", "الاسم", "الدولة", "المدينة", "أرقام الهاتف"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -46,13 +45,11 @@ public class DonorForm extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JPanel formPanel = new JPanel(new GridLayout(5, 2, 8, 8));
+        JPanel formPanel = new JPanel(new GridLayout(4, 2, 8, 8));
         formPanel.setBorder(BorderFactory.createTitledBorder(
                 BorderFactory.createEtchedBorder(), "بيانات المتبرع"));
         formPanel.add(new JLabel("الاسم *"));
         formPanel.add(nameField);
-        formPanel.add(new JLabel("الرقم القومي *"));
-        formPanel.add(nationalIdField);
         formPanel.add(new JLabel("الدولة *"));
         formPanel.add(countryField);
         formPanel.add(new JLabel("المدينة *"));
@@ -123,12 +120,11 @@ public class DonorForm extends JPanel {
     private void addDonor() {
         try {
             String name = GuiUtil.required(nameField.getText(), "الاسم");
-            String nationalId = GuiUtil.required(nationalIdField.getText(), "الرقم القومي");
             String country = GuiUtil.required(countryField.getText(), "الدولة");
             String city = GuiUtil.required(cityField.getText(), "المدينة");
             List<String> phones = GuiUtil.splitCsv(phonesField.getText());
 
-            Donor d = new Donor(0, name, nationalId, country, city, phones);
+            Donor d = new Donor(0, name, country, city, phones);
             dao.insert(d);
 
             clearForm();
@@ -147,12 +143,11 @@ public class DonorForm extends JPanel {
         }
         try {
             String name = GuiUtil.required(nameField.getText(), "الاسم");
-            String nationalId = GuiUtil.required(nationalIdField.getText(), "الرقم القومي");
             String country = GuiUtil.required(countryField.getText(), "الدولة");
             String city = GuiUtil.required(cityField.getText(), "المدينة");
             List<String> phones = GuiUtil.splitCsv(phonesField.getText());
 
-            Donor d = new Donor(id, name, nationalId, country, city, phones);
+            Donor d = new Donor(id, name, country, city, phones);
             dao.update(d);
 
             clearForm();
@@ -175,7 +170,6 @@ public class DonorForm extends JPanel {
                 return;
             }
             nameField.setText(d.getName() == null ? "" : d.getName());
-            nationalIdField.setText(d.getNationalId() == null ? "" : d.getNationalId());
             countryField.setText(d.getCountry() == null ? "" : d.getCountry());
             cityField.setText(d.getCity() == null ? "" : d.getCity());
             phonesField.setText(d.getPhones() == null ? "" : String.join(", ", d.getPhones()));
@@ -231,7 +225,6 @@ public class DonorForm extends JPanel {
             tableModel.addRow(new Object[]{
                     d.getId(),
                     d.getName(),
-                    d.getNationalId(),
                     d.getCountry(),
                     d.getCity(),
                     String.join(", ", d.getPhones())
@@ -241,7 +234,6 @@ public class DonorForm extends JPanel {
 
     private void clearForm() {
         nameField.setText("");
-        nationalIdField.setText("");
         countryField.setText("");
         cityField.setText("");
         phonesField.setText("");

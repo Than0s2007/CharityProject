@@ -331,15 +331,6 @@ public class AidForm extends JPanel {
                 throw new IllegalArgumentException("اختر تبرعًا ماليًا واحدًا على الأقل");
             }
 
-            String currency = selectedRows.get(0).donation.getcurrency();
-            boolean hasMixedCurrencies = selectedRows.stream()
-                    .anyMatch(row -> !nullToEmpty(currency).equalsIgnoreCase(
-                            nullToEmpty(row.donation.getcurrency())));
-            if (hasMixedCurrencies) {
-                throw new IllegalArgumentException(
-                        "اختر تبرعات بعملة واحدة فقط لتوزيع المبلغ تلقائيًا");
-            }
-
             BigDecimal remainingToAllocate = amount;
             for (DonationChoiceRow row : selectedRows) {
                 BigDecimal available = row.availableAmount == null
@@ -457,7 +448,7 @@ public class AidForm extends JPanel {
                 String detail = donation.getid() + " " + donorName;
                 String amountDetail;
                 if (donation.gettype() == Donation.DonationType.FINANCIAL) {
-                    amountDetail = donation.getamount() + " " + nullToEmpty(donation.getcurrency());
+                    amountDetail = donation.getamount().toString();
                     if (remaining != null) {
                         amountDetail += " | المتاح: " + remaining.toPlainString();
                     }
@@ -549,10 +540,6 @@ public class AidForm extends JPanel {
     private Aid getSelectedAid() {
         int id = GuiUtil.getSelectedId(table);
         return id < 0 ? null : dao.findById(id);
-    }
-
-    private static String nullToEmpty(String value) {
-        return value == null ? "" : value;
     }
 
     private void updateSelectionCounts() {
